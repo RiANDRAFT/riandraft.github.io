@@ -1,0 +1,18 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 450ms; }
+  html[data-recaptcha-exit="soft-focus"]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html[data-recaptcha-exit="soft-focus"]::view-transition-old(root) {
+    z-index: 1;
+    mix-blend-mode: normal;
+    animation: gate-exit-soft-focus 680ms ease-in-out both;
+  }
+  @keyframes gate-exit-soft-focus {
+    from { opacity: 1; filter: blur(0); }
+    45% { opacity: 0.74; filter: blur(4px); }
+    to { opacity: 0; filter: blur(16px); }
+  }
+}
