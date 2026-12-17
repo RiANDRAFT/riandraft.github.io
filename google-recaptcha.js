@@ -469,6 +469,7 @@
         picker.append(controls);
       }
 
+      const redirectFromResponse = gate.dataset.redirectFromResponse === "true";
       let endpoint;
       let destination;
       let background;
@@ -524,6 +525,9 @@
             throw new Error("Invalid redirect URL");
           }
         }
+        if (destination && redirectFromResponse) {
+          throw new Error("Configure either a fixed redirect or a verifier-provided redirect");
+        }
         if (!siteKey) throw new Error("Incomplete gate configuration");
       } catch (error) {
         setStatus("Verification is unavailable due to a site configuration error.");
@@ -555,6 +559,20 @@
               console.warn("Verification endpoint returned an unexpected response.", response.status);
             }
             return;
+          }
+
+          if (redirectFromResponse) {
+            let target;
+            try {
+              if (typeof result.destination === "string") target = new URL(result.destination);
+            } catch {
+              // A malformed destination is handled below.
+            }
+            if (target?.protocol !== "https:" || target.username || target.password) {
+              setStatus("The verification service returned an invalid destination.");
+              return;
+            }
+            destination = target;
           }
         } catch {
           setStatus("Couldn’t reach the verification server. Please try again.", true);
